@@ -1,7 +1,7 @@
 # Spécifications Fonctionnelles — Weekook V2
 
 **Projet** : Weekook — Plateforme de cuisine à domicile
-**Date** : 2026-11-18
+**Date** : 2026-11-26
 **Version** : 1.2
 **Usage** : Référence pour tests fonctionnels, recette et automatisation QA
 
@@ -141,7 +141,9 @@
 6. Si le token est invalide ou expiré → erreur : *"Ce lien est invalide ou a expiré."*
 7. Après reset réussi : token marqué comme utilisé, redirection vers connexion
 
-**Rate limiting :** 5 requêtes / 15 minutes sur cette route
+**Rate limiting :** 5 requêtes / 15 minutes sur cette route, **par visiteur** et indépendamment des tentatives de connexion (voir §16.5)
+
+**En cas de refus du serveur** (ex. limite atteinte), la fenêtre « Mot de passe oublié » affiche le message du serveur (*"Trop de requetes, veuillez reessayer plus tard"*) au lieu d'un message générique.
 
 ---
 
@@ -822,7 +824,9 @@ Valeurs modifiables (stockées en DB) :
 | Réinitialisation mdp | Client |
 | Nouveau message | Destinataire |
 
-Les emails sont envoyés de manière asynchrone (non bloquant). Un échec d'envoi n'empêche pas l'action principale.
+Les emails sont envoyés de manière asynchrone (non bloquant). Un échec d'envoi n'empêche pas l'action principale ; il est journalisé côté serveur.
+
+**Emails reçus :** `contact@weekook.com` est redirigée (ImprovMX) vers les boîtes perso des 3 associés ; toute autre adresse @weekook.com arrive chez Guillaume. Il n'y a pas de boîte mail hébergée. Les messages du **formulaire** Contact, eux, sont lus dans Admin → Messages contact (§15.3b).
 
 ### 16.5 Rate limiting
 
@@ -833,6 +837,8 @@ Les emails sont envoyés de manière asynchrone (non bloquant). Un échec d'envo
 | `POST /auth/forgot-password` | 5 req / 15 min |
 | `POST /auth/resend-verification` | 5 req / 15 min |
 | `POST /contact` | 5 req / 15 min |
+
+Chaque limite est **propre à sa route et à chaque visiteur** (adresse IP réelle, transmise par Nginx). Auparavant, un compteur unique partagé par tout le site faisait que les tentatives d'autres visiteurs (ou ses propres connexions ratées) bloquaient le « Mot de passe oublié ».
 
 ### 16.8 Codes HTTP d'autorisation
 
@@ -894,6 +900,8 @@ Les middlewares `requireKooker` et `requireAdmin` retournent **403** (Forbidden)
 | A12 | Reset mdp — email valide | Compte existant | Saisir email connu | Message succès générique, email envoyé |
 | A13 | Reset mdp — email inconnu | — | Saisir email inconnu | **Même message succès** (anti-énumération) |
 | A14 | Token reset expiré | Token > 1h | Cliquer lien reset | Erreur : *"Ce lien est invalide ou a expiré."* |
+| A15 | Reset après connexions ratées | — | 6 connexions ratées puis « Mot de passe oublié » | Lien envoyé normalement (pas de « Trop de requêtes ») |
+| A16 | Limite du reset | — | 6 demandes « Mot de passe oublié » en 15 min | La 6ᵉ affiche *"Trop de requetes, veuillez reessayer plus tard"* |
 
 ---
 
@@ -1033,4 +1041,4 @@ Les middlewares `requireKooker` et `requireAdmin` retournent **403** (Forbidden)
 
 ---
 
-*Document généré le 2026-10-02, mis à jour le 2026-11-18 — à maintenir à jour lors de chaque évolution fonctionnelle.*
+*Document généré le 2026-10-02, mis à jour le 2026-11-26 — à maintenir à jour lors de chaque évolution fonctionnelle.*

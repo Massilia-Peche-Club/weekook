@@ -18,7 +18,7 @@ Documentation technique du projet Weekook — plateforme de cuisine à domicile.
 - **Client** : React 18 + TypeScript + Vite 6 + Tailwind CSS 4
 - **Server** : Express.js + Prisma ORM + MySQL
 - **Auth** : JWT httpOnly cookies, bcrypt 12 rounds
-- **Email** : Resend
+- **Email** : envoi par Resend (`notifications@weekook.com`) ; réception de `contact@weekook.com` par redirection ImprovMX vers les associés (voir GUIDE_DEPLOIEMENT §4.5)
 - **Géolocalisation** : API publiques geo.api.gouv.fr et Base Adresse Nationale — le serveur localise les adresses (clients et kookers) ; recherche à l'adresse de la prestation selon la zone d'intervention des kookers
 
 ## Démarrage rapide

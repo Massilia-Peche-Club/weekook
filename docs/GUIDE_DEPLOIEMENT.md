@@ -248,6 +248,7 @@ Nginx gère :
 - **Static files** : sert le frontend buildé (`client/dist/`)
 - **Reverse proxy** : redirige `/api/` et `/uploads/` vers le backend Node.js
 - **SPA fallback** : renvoie `index.html` pour toutes les routes frontend
+- **IP réelle du visiteur** : les blocs `location /api` transmettent `X-Real-IP` et `X-Forwarded-For`. Le backend est configuré avec `app.set('trust proxy', 1)` : sans ces en-têtes, tous les visiteurs auraient l'IP de Nginx et partageraient les mêmes limites de requêtes (connexion, mot de passe oublié, contact)
 
 ### 4.3 PM2
 
@@ -291,6 +292,37 @@ Variables clés qui changent entre environnements :
 | COOKIE_DOMAIN   | dev.weekook.com                  | val.weekook.com                  | weekook.com                      |
 | APP_URL         | https://dev.weekook.com          | https://val.weekook.com          | https://weekook.com              |
 | JWT_SECRET      | (secret unique DEV)              | (secret unique VAL)              | (secret unique PROD)             |
+
+---
+
+### 4.5 DNS du domaine et emails
+
+Le domaine `weekook.com` est **enregistré chez Hetzner**, et son DNS est géré par les serveurs Hetzner (`ns1.your-server.de`, `ns3.second-ns.de`, `ns.second-ns.com`).
+
+**Où modifier le DNS :** konsoleH → *Services* → *DNS Administration* → **Edit**. Le bouton ouvre la **Hetzner Console** (console.hetzner.com → DNS → weekook.com), où se trouve l'éditeur d'enregistrements. Ne jamais cliquer sur *Delete* ni sur *Reset* dans le bloc « Zone File » de konsoleH.
+
+**Enregistrements en place (novembre 2026) :**
+
+| Type | Nom | Valeur | Rôle |
+|------|-----|--------|------|
+| A | `@`, `www`, `dev`, `val`, `formation`, `smashlyai` | `91.99.128.31` | Sites hébergés sur le VPS |
+| MX | `@` | `10 mx1.improvmx.com.` · `20 mx2.improvmx.com.` | **Réception** des emails @weekook.com (ImprovMX) |
+| TXT | `@` | `v=spf1 include:spf.improvmx.com ~all` | SPF de la réception (ImprovMX) |
+| MX | `send` | `10 feedback-smtp.eu-west-1.amazonses.com.` | **Envoi** des emails du site (Resend) |
+| TXT | `send` | `v=spf1 include:amazonses.com ~all` | SPF de l'envoi (Resend) |
+| TXT | `resend._domainkey` | clé DKIM | Signature des emails envoyés (Resend) |
+| TXT | `_dmarc` | `v=DMARC1; p=none;` | Politique DMARC (mode observation) |
+| TXT | `_acme-challenge` | jeton | Certificat SSL (Let's Encrypt) |
+
+**Emails du domaine — deux circuits indépendants :**
+- **Envoi** (notifications du site, `notifications@weekook.com`) : **Resend**, clé `RESEND_API_KEY` dans le `.env`. Enregistrements `send.*`, `resend._domainkey`.
+- **Réception** : redirection **ImprovMX** (offre gratuite, compte au nom de Guillaume) :
+  - `contact@weekook.com` → boîtes perso des 3 associés (Guillaume, Pierre, Wil) — liste exacte dans l'alias `contact` sur app.improvmx.com
+  - attrape-tout `*@weekook.com` → boîte de Guillaume (créé automatiquement par ImprovMX)
+  - Limites de l'offre gratuite : 500 emails reçus par jour, 5 destinataires maximum par alias, **aucun envoi** (on répond depuis sa boîte perso)
+  - Les alias se gèrent sur app.improvmx.com. L'onglet *DNS Records* du domaine vérifie que les MX et le SPF sont en place.
+
+> ⚠️ Modifier les enregistrements de **réception** (MX/TXT `@`) ne doit jamais toucher ceux d'**envoi** (`send.*`, `resend._domainkey`), et inversement. Si un autre service d'envoi est ajouté un jour, son SPF doit être **fusionné** dans l'unique TXT `v=spf1` de la racine.
 
 ---
 
@@ -424,7 +456,7 @@ sudo certbot certificates
 
 Pour référence, voici les étapes pour créer un nouvel environnement (ex: PROD) :
 
-1. **DNS** : Ajouter un enregistrement A `weekook.com → 91.99.128.31`
+1. **DNS** : Ajouter un enregistrement A `weekook.com → 91.99.128.31` dans la Hetzner Console (voir §4.5), sans toucher aux enregistrements MX/TXT des emails
 2. **MySQL** : Créer la base `weekook_PRD` et son utilisateur
 3. **Clone** : `git clone` dans `/var/www/weekook-prod/`, checkout `main`
 4. **.env** : Créer le fichier avec les variables de l'environnement

@@ -290,6 +290,10 @@ La page `/admin/messages-contact` regroupe les messages envoyés par les visiteu
 
 > Le visiteur ne reçoit pas de copie de son message : la réponse se fait par email depuis votre messagerie.
 
+> **Deux canaux de contact distincts :**
+> - le **formulaire** de la page Contact → messages visibles ici, dans « Messages contact » ;
+> - un **email** envoyé directement à `contact@weekook.com` → n'apparaît pas ici : il est redirigé vers les boîtes perso de Guillaume, Pierre et Wil (redirection ImprovMX, gérée sur app.improvmx.com).
+
 ---
 
 ## Déconnexion

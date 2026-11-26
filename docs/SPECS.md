@@ -2,7 +2,7 @@
 
 **Project**: Weekook - Cuisine à Domicile Platform
 **Environment**: Development  
-**Date**: 2026-02-18 (mise à jour 2026-11-18)  
+**Date**: 2026-02-18 (mise à jour 2026-11-26)  
 **Tech Stack**: React 18 + TypeScript + Vite 6 + Express.js + Prisma + MySQL
 
 ---
@@ -1450,10 +1450,13 @@ function errorHandler(err, req, res, next):
 
 ```typescript
 function rateLimit(maxRequests: number = 5, windowMs: number = 15*60*1000):
-  - In-memory tracking by IP
-  - Returns 429 if exceeded
+  - In-memory tracking by IP (req.ip)
+  - Une Map par appel de rateLimit() → compteur propre à chaque route
+  - Returns 429 { error: 'Trop de requetes, veuillez reessayer plus tard' } if exceeded
   - Window resets after windowMs
-  - ⚠️ Compteur partagé entre toutes les routes limitées (une seule Map par IP)
+
+// server/src/app.ts
+app.set('trust proxy', 1);  // Nginx transmet X-Forwarded-For → req.ip = IP du visiteur
 
 Utilisé sur : auth (login, register, forgot-password, resend-verification) et `POST /contact` (5 / 15 min).
 ```
@@ -1568,6 +1571,10 @@ backfillKookerCoordinates(): Promise<void>             // au démarrage, kookers
 ### Email Functions (`server/src/lib/email.ts`)
 
 All emails use Resend API + lazy initialization (only creates client if RESEND_API_KEY set).
+
+`resend.emails.send()` (SDK ≥ 6) ne lève pas d'exception en cas de refus : le code lit `const { error } = await resend.emails.send(...)` et journalise `[email] Failed …` si `error` est renseigné.
+
+**Réception** : aucune boîte hébergée. `contact@weekook.com` est redirigée par ImprovMX (MX `@` → mx1/mx2.improvmx.com) vers les 3 associés — voir `GUIDE_DEPLOIEMENT.md` §4.5.
 
 **Email Cooldown**: 5 minutes per recipient (in-memory map).
 

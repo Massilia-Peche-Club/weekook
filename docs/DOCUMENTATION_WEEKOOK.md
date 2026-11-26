@@ -111,7 +111,7 @@
 | `requireKooker` | Vérifie que `req.user.kookerProfileId` existe |
 | `requireAdmin` | Vérifie que `req.user.role === 'admin'` |
 | `validate(schema)` | Valide le body avec un schéma Zod, retourne 400 si invalide |
-| `rateLimit(max, window)` | Limite par IP en mémoire |
+| `rateLimit(max, window)` | Limite en mémoire, **par route et par IP du visiteur** : chaque appel de `rateLimit()` a son propre compteur. Derrière Nginx, l'IP réelle est obtenue grâce à `app.set('trust proxy', 1)` (en-tête `X-Forwarded-For`) |
 
 ### 2.8 Headers de sécurité
 
@@ -818,9 +818,19 @@ Page admin : `/admin/messages-contact` (compteur de non lus, lien `mailto:` pour
 
 - **Provider :** Resend API
 - **Expéditeur :** `Weekook <notifications@weekook.com>`
+- **Erreurs :** Resend ne lève pas d'exception en cas de refus ; la réponse `{ error }` est contrôlée et journalisée (`[email] Failed …`) au lieu d'un faux « Sent OK »
 - **Cooldown :** 5 minutes par utilisateur (anti-spam)
 - **Template :** HTML brandé avec couleur primaire `#c1a0fd`
 - **Helpers :** `emailWrapper(icon, title, body, ctaUrl, ctaLabel)` + `infoBox(rows)`
+
+### 16.1b Emails reçus sur le domaine
+
+Le site **n'héberge aucune boîte mail**. La réception des emails @weekook.com passe par une redirection **ImprovMX** (gratuite), configurée par DNS (MX + SPF à la racine du domaine) :
+- `contact@weekook.com` (affichée sur la page Contact) → redirigée vers les boîtes perso des 3 associés (liste dans ImprovMX)
+- toute autre adresse `*@weekook.com` → boîte de Guillaume (attrape-tout)
+- La réponse se fait depuis sa boîte perso ; l'offre gratuite ne permet pas d'envoyer en tant que `contact@weekook.com`
+
+Ne pas confondre avec le **formulaire** de la page Contact (`POST /contact`), dont les messages sont enregistrés en base et lus dans Admin → Messages contact (§15.7b). Détails DNS : `GUIDE_DEPLOIEMENT.md` §4.5.
 
 ### 16.2 Liste complète des emails (17 types)
 
