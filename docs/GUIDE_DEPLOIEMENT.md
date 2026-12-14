@@ -23,10 +23,12 @@ Chaque environnement est lié à une **branche Git** et se déploie automatiquem
 |--------------|---------------------------------|
 | Frontend     | http://localhost:5173            |
 | Backend API  | http://localhost:3001            |
-| Base de données | weekook_DEV (91.99.128.31)   |
+| Base de données | weekook_DEV (sur le serveur), via **tunnel SSH** `127.0.0.1:3307` |
 | Lancement    | `npm run dev` depuis la racine  |
 
 Le frontend Vite proxifie automatiquement `/api` et `/uploads` vers le backend local (port 3001).
+
+**Accès à la base depuis un poste local :** MySQL n'est pas destiné à être exposé sur Internet. `npm run dev` ouvre automatiquement un tunnel SSH (`npm run db:tunnel` : port local 3307 → MySQL du serveur) avec la clé SSH personnelle de chacun. Dans le `.env` local, `DATABASE_URL` pointe donc vers `@127.0.0.1:3307/weekook_DEV`. Pour un script Prisma lancé hors de `npm run dev`, ouvrir le tunnel à part : `npm run db:tunnel`.
 
 ### 1.2 DEV (dev.weekook.com)
 
