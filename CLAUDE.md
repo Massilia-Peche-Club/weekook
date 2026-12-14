@@ -28,7 +28,7 @@ Plateforme de cuisine à domicile : des kookers proposent des repas (**KOOK**) e
 
 - Serveur : VPS Hetzner `91.99.128.31` (Ubuntu 24.04, Nginx, PM2 `weekook-dev`, MySQL), **partagé avec d'autres projets** : ne toucher qu'aux éléments weekook.
 - Le déploiement exécute `prisma db push --accept-data-loss` : un changement de schéma s'applique à la base de l'environnement.
-- Base locale = **base dev distante** (`weekook_DEV`), via `DATABASE_URL` du `.env`.
+- Base locale = **base dev distante** (`weekook_DEV`), atteinte par **tunnel SSH** : `npm run dev` lance `npm run db:tunnel` (127.0.0.1:3307 → MySQL du serveur). Le `.env` local a `DATABASE_URL=…@127.0.0.1:3307/weekook_DEV`. Pour un script Prisma hors `npm run dev` : lancer `npm run db:tunnel` à part.
 - Proxy Vite : `/api` et `/uploads` → localhost:3001 ; `server/tsconfig.json` en CommonJS (sinon `__dirname` plante).
 
 ## Conventions techniques
@@ -111,11 +111,11 @@ Projet de suivi : https://github.com/orgs/Massilia-Peche-Club/projects/1 (privé
 
 ### Arrivée d'un associé (à faire une fois)
 1. `git clone https://github.com/Massilia-Peche-Club/weekook.git` puis `cd weekook && git checkout develop`
-2. Copier le `.env` depuis le coffre Proton Pass dans un fichier `.env` à la racine du dépôt
+2. Copier le `.env` depuis le coffre Proton Pass dans un fichier `.env` à la racine du dépôt (sa `DATABASE_URL` pointe vers `127.0.0.1:3307`, le tunnel)
 3. `npm install` puis `npm run db:generate`
 4. `gh auth login` (compte GitHub personnel)
-5. Clé SSH : `ssh-keygen -t ed25519 -C "<prénom>-weekook"`, envoyer la **clé publique** (`~/.ssh/id_ed25519.pub`) à un associé qui l'ajoute dans `~/.ssh/authorized_keys` de l'utilisateur `admin` du serveur ; tester `ssh admin@91.99.128.31 'echo ok'`
-6. `npm run dev` → http://localhost:5173 doit afficher le site
+5. Clé SSH : `ssh-keygen -t ed25519 -C "<prénom>-weekook"`, envoyer la **clé publique** (`~/.ssh/id_ed25519.pub`) à un associé qui l'ajoute dans `~/.ssh/authorized_keys` de l'utilisateur `admin` du serveur ; tester `ssh admin@91.99.128.31 'echo ok'` (indispensable : le tunnel vers la base passe par cette clé)
+6. `npm run dev` → les 3 processus `db` (tunnel), `api`, `web` démarrent ; http://localhost:5173 doit afficher le site
 7. `claude` dans le dossier du dépôt, puis `/login` avec son compte Claude personnel
 
 ## Sécurité
