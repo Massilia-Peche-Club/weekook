@@ -75,7 +75,9 @@ Le frontend Vite proxifie automatiquement `/api` et `/uploads` vers le backend l
 ### 2.1 Branches
 
 ```
-develop    ← développement quotidien, auto-deploy sur dev.weekook.com
+fix/<N>-…, feat/…  ← une branche par issue / sujet
+   ↓ pull request (obligatoire : develop est protégée)
+develop    ← intégration, auto-deploy sur dev.weekook.com
    ↓ merge
 staging    ← validation client/métier, auto-deploy sur val.weekook.com
    ↓ merge
@@ -86,19 +88,26 @@ main       ← production, auto-deploy + approbation manuelle sur weekook.com
 
 **Développer une fonctionnalité :**
 
+`develop` est protégée (règle GitHub « develop : pull request obligatoire ») : **aucun push direct**, pas de force-push, pas de suppression. Tout passe par une pull request.
+
 ```bash
-# 1. Travailler sur develop (ou une feature branch)
-git checkout develop
+# 1. Partir de develop à jour, créer une branche par issue
+git checkout develop && git pull
+git checkout -b fix/86-prix-forfait        # ou feat/…, docs/…, chore/…
 
 # 2. Coder, tester en local
 npm run dev
 
-# 3. Committer et pousser
-git add .
-git commit -m "feat: description de la fonctionnalité"
-git push origin develop
-# → GitHub Actions déploie automatiquement sur dev.weekook.com (≈30s)
+# 3. Committer, pousser la branche, ouvrir et fusionner la pull request
+git add <fichiers>
+git commit -m "fix(#86): description courte"
+git push -u origin fix/86-prix-forfait
+gh pr create --base develop --title "fix(#86): …" --body "Corrige #86 …"
+gh pr merge --squash --delete-branch
+# → la fusion met à jour develop → GitHub Actions déploie sur dev.weekook.com (≈30s)
 ```
+
+Procédure complète (réservation de l'issue, statut « In review ») : `CLAUDE.md` à la racine du dépôt.
 
 **Promouvoir en validation :**
 
@@ -128,8 +137,8 @@ git push origin main
 ### 2.3 Résumé en une commande
 
 ```bash
-# Déployer sur DEV :
-git push origin develop
+# Déployer sur DEV (depuis une branche, via pull request) :
+git push -u origin <branche> && gh pr create --base develop --fill && gh pr merge --squash --delete-branch
 
 # Déployer sur VAL :
 git checkout staging && git merge develop && git push origin staging
@@ -331,10 +340,11 @@ Le domaine `weekook.com` est **enregistré chez Hetzner**, et son DNS est géré
 ### 5.1 Déployer une correction urgente
 
 ```bash
-# Fix sur develop
-git checkout develop
+# Fix sur une branche, fusionnée dans develop
+git checkout develop && git pull && git checkout -b fix/<N>-urgent
 # ... faire le fix ...
-git add . && git commit -m "fix: description" && git push origin develop
+git add <fichiers> && git commit -m "fix(#N): description"
+git push -u origin fix/<N>-urgent && gh pr create --base develop --fill && gh pr merge --squash --delete-branch
 # → DEV mis à jour
 
 # Propager immédiatement en VAL
@@ -387,8 +397,10 @@ Puis corriger le code en local et re-pousser.
 # 2. Tester en local
 npx prisma db push
 
-# 3. Pousser sur develop → le workflow exécute automatiquement prisma db push
-git add . && git commit -m "schema: description" && git push origin develop
+# 3. Fusionner dans develop (pull request) → le workflow exécute automatiquement prisma db push
+#    ⚠️ base dev partagée : prévenir les autres associés avant
+git add prisma/schema.prisma && git commit -m "schema: description"
+git push -u origin <branche> && gh pr create --base develop --fill && gh pr merge --squash --delete-branch
 ```
 
 **Attention** : `prisma db push --accept-data-loss` dans les workflows peut supprimer des colonnes. Pour la production, utiliser `prisma migrate` à la place.
