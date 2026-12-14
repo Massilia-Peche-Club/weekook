@@ -70,6 +70,19 @@ Coffre partagé (offre gratuite : propriétaire + 2 invités), propriétaire : G
 | Comptes admin de test du site | emails / mots de passe des comptes de recette |
 Règle : un secret qui change est mis à jour **d'abord** dans le coffre, puis dans les `.env` concernés.
 
+### Toute modification passe par une issue
+Règle : **toute pull request correspond à une issue**, y compris les évolutions demandées directement à Claude (« ajoute un filtre… »).
+- Si l'associé demande une évolution **sans numéro d'issue** : chercher d'abord une issue ouverte qui couvre déjà le sujet (`gh issue list --state open --search "<mots-clés>"`). S'il n'y en a pas, **la créer** puis la réserver (étape 2 ci-dessous) avant d'écrire du code :
+  ```bash
+  gh issue create --title "<titre court>" --body "<besoin en 2-3 lignes, du point de vue de l'utilisateur>" --label <enhancement|bug|technique|documentation>
+  gh project item-add 1 --owner Massilia-Peche-Club --url <url de l'issue>
+  ```
+  Étiquettes : `bug` (anomalie), `enhancement` (évolution visible), `technique` (sécurité, performances, réorganisation du code), `documentation`.
+- **Exception — pas d'issue** pour une faute de frappe, une mise à jour de dépendance, une petite correction de doc ou de configuration sans effet visible : pull request seule, titre `chore: …` ou `docs: …`. Critère : *si un associé doit vérifier quelque chose sur le site, il faut une issue.*
+- Les sujets de **sécurité sensibles** (failles, accès) ne vont **pas** dans une issue (publique) mais dans la note « Sécurité — points ouverts » du coffre.
+
+Notice d'utilisation pour les associés : `docs/NOTICE_EQUIPE.md`.
+
 ### Travail sur les issues — une branche par issue
 1. **Lire** les issues ouvertes et leurs **nouveaux commentaires** (une issue peut être rouverte avec une demande, ex. « Refais un test ») : `gh issue list --state open`.
 2. **Réserver** l'issue avant de commencer : s'assigner + statut « In progress » (deux Claude ne travaillent jamais sur la même issue) :
