@@ -6,6 +6,7 @@ Documentation technique du projet Weekook — plateforme de cuisine à domicile.
 
 | Document | Description |
 |----------|-------------|
+| [NOTICE_EQUIPE.md](./NOTICE_EQUIPE.md) | **Notice d'utilisation pour les associés** — travailler avec Claude, issues, validation, règles d'or |
 | [SPECS_FONCTIONNELLES.md](./SPECS_FONCTIONNELLES.md) | Spécifications fonctionnelles — parcours utilisateur, règles métier, 75+ scénarios de test |
 | [SPECS.md](./SPECS.md) | Spécifications techniques — schéma DB, endpoints API, validations Zod, logique serveur |
 | [DOCUMENTATION_WEEKOOK.md](./DOCUMENTATION_WEEKOOK.md) | Fonctionnalités & règles de gestion — vue d'ensemble du produit |
