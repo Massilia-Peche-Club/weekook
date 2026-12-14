@@ -10,8 +10,9 @@
 > Si le compte n'est pas encore admin, le promouvoir en base :
 > ```bash
 > ssh admin@91.99.128.31
-> mysql -u weekook_dev_user -pDevPassword123! weekook_DEV \
+> mysql -u weekook_dev_user -p weekook_DEV \
 >   -e "UPDATE users SET role='admin' WHERE email='TON_EMAIL';"
+> # -p sans valeur : le mot de passe est demandé (il se trouve dans le .env du serveur, jamais dans la doc)
 > ```
 
 ### Sécurité
