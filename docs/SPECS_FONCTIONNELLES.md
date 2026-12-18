@@ -304,6 +304,7 @@ URL : `chezmoi=1` (domicile — l'adresse elle-même n'apparaît pas dans l'URL)
 - Bouton "Contacter" → ouvre la messagerie (requiert connexion)
 - Bouton favori (cœur) → ajoute/retire des favoris (requiert connexion)
 - Bouton "Réserver" sur chaque offre → `/reservation/:serviceId`
+- Bouton **"Laisser un avis"** : visible seulement pour un client connecté qui a une **réservation terminée** (`completed`) avec ce kooker et **pas encore notée**. L'avis est rattaché à cette réservation (la plus récente non notée). Si toutes ses prestations avec ce kooker sont notées : mention *"✓ Avis laissé"*. Sans prestation terminée : ni bouton ni mention
 
 ---
 
@@ -997,6 +998,8 @@ Les middlewares `requireKooker` et `requireAdmin` retournent **403** (Forbidden)
 | E06 | Avis visible après approbation | Admin approuve | Consulter profil kooker | Avis affiché, note recalculée |
 | E07 | Avis rejeté | Admin rejette | Consulter DB | Avis supprimé, note non modifiée |
 | E08 | Note recalculée après approbation | 2 avis approuvés (3★ et 5★) | Admin approuve 3ème avis (4★) | Note = (3+5+4)/3 = 4,0 |
+| E09 | Avis depuis le profil kooker (#88) | Client avec une prestation terminée non notée chez ce kooker | « Laisser un avis » sur le profil, 4 étoiles | Avis créé (pending), message *"Merci ! Votre avis sera publié après validation…"*, plus de « Données invalides » |
+| E10 | Pas de bouton sans prestation | Client sans réservation terminée chez ce kooker | Ouvrir le profil | Aucun bouton « Laisser un avis » |
 
 ---
 
