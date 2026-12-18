@@ -329,6 +329,8 @@ export default function KookerProfilePage() {
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [hasReview, setHasReview] = useState(false);
+  // Un avis porte sur une prestation terminée : réservation du client avec ce kooker, pas encore notée (#88)
+  const [reviewableBookingId, setReviewableBookingId] = useState<number | null>(null);
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewHovered, setReviewHovered] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
@@ -546,17 +548,36 @@ export default function KookerProfilePage() {
     }
   };
 
+  // Réservations terminées du client avec ce kooker : détermine si un avis peut être laissé
+  useEffect(() => {
+    if (!user || !profile || user.kookerProfileId === profile.id) {
+      setReviewableBookingId(null);
+      setHasReview(false);
+      return;
+    }
+    api.get<{ id: number; kookerProfileId: number; status: string; reviews?: { id: number }[] }[]>('/bookings/my')
+      .then((res) => {
+        const completed = (res.data || []).filter((b) => b.kookerProfileId === profile.id && b.status === 'completed');
+        const toReview = completed.find((b) => !b.reviews || b.reviews.length === 0);
+        setReviewableBookingId(toReview ? toReview.id : null);
+        setHasReview(completed.length > 0 && !toReview);
+      })
+      .catch(() => setReviewableBookingId(null));
+  }, [user, profile]);
+
   const handleSubmitReview = async () => {
-    if (!profile || reviewRating === 0) return;
+    if (!profile || reviewRating === 0 || !reviewableBookingId) return;
     setReviewSubmitting(true);
     try {
       const res = await api.post<any>('/reviews', {
         kookerProfileId: profile.id,
+        bookingId: reviewableBookingId,
         rating: reviewRating,
         comment: reviewComment.trim() || undefined,
       });
       if (res.success) {
         setHasReview(true);
+        setReviewableBookingId(null);
         setShowReviewModal(false);
         toast.success('Merci ! Votre avis sera publié après validation par notre équipe.');
       }
@@ -1023,8 +1044,8 @@ export default function KookerProfilePage() {
                   </span>
                   <div className="w-px h-5 bg-[#e0e0e0]" />
                   <span className="text-[#6b7280]">{profile.reviewCount} avis</span>
-                  {user && user.kookerProfileId !== profile.id && (
-                    hasReview
+                  {user && user.kookerProfileId !== profile.id && (hasReview || reviewableBookingId) && (
+                    hasReview && !reviewableBookingId
                       ? <span className="text-[13px] font-medium text-green-600 flex items-center gap-1">✓ Avis laissé</span>
                       : <button
                           onClick={() => { setShowReviewModal(true); setReviewRating(0); setReviewComment(''); }}
