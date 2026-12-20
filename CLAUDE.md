@@ -127,7 +127,7 @@ Projet de suivi : https://github.com/orgs/Massilia-Peche-Club/projects/1 (privé
 2. Copier le `.env` depuis le coffre Proton Pass dans un fichier `.env` à la racine du dépôt (sa `DATABASE_URL` pointe vers `127.0.0.1:3307`, le tunnel)
 3. `npm install` puis `npm run db:generate`
 4. `gh auth login` (compte GitHub personnel)
-5. Clé SSH : `ssh-keygen -t ed25519 -C "<prénom>-weekook"`, envoyer la **clé publique** (`~/.ssh/id_ed25519.pub`) à un associé qui l'ajoute dans `~/.ssh/authorized_keys` de l'utilisateur `admin` du serveur ; tester `ssh admin@91.99.128.31 'echo ok'` (indispensable : le tunnel vers la base passe par cette clé)
+5. Clé SSH : `ssh-keygen -t ed25519 -C "<prénom>-weekook"`, envoyer la **clé publique** (`~/.ssh/id_ed25519.pub`) à un associé qui l'ajoute dans `~/.ssh/authorized_keys` de l'utilisateur `admin` du serveur ; tester `ssh admin@91.99.128.31 'echo ok'` (indispensable : le tunnel vers la base passe par cette clé) — procédure détaillée (Mac/Windows, installation sur le serveur, retrait d'un accès, dépannage) : `docs/GUIDE_DEPLOIEMENT.md` § 1.1 « Accès SSH au serveur »
 6. `npm run dev` → les 3 processus `db` (tunnel), `api`, `web` démarrent ; http://localhost:5173 doit afficher le site
 7. `claude` dans le dossier du dépôt, puis `/login` avec son compte Claude personnel
 

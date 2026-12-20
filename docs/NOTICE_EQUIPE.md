@@ -4,7 +4,7 @@ Pour Guillaume, Pierre et Wil. Une page, l'essentiel.
 
 ## 1. Première fois
 
-Suivre la section **« Arrivée d'un associé »** du fichier `CLAUDE.md` (à la racine du projet) : cloner le projet, récupérer le `.env` dans le coffre Proton Pass « Weekook », installer, créer sa clé SSH. Comptez 30 minutes.
+Suivre la section **« Arrivée d'un associé »** du fichier `CLAUDE.md` (à la racine du projet) : cloner le projet, récupérer le `.env` dans le coffre Proton Pass « Weekook », installer, créer sa clé SSH (pas à pas Mac/Windows : `docs/GUIDE_DEPLOIEMENT.md`, § « Accès SSH au serveur »). Comptez 30 minutes.
 
 ## 2. Au quotidien
 
@@ -51,6 +51,6 @@ On ne valide jamais sa propre issue : c'est un autre associé qui vérifie.
 |---|---|
 | Claude signale un conflit au moment de fusionner | « Résous le conflit avec develop » |
 | dev.weekook.com ne reflète pas le changement | « Vérifie le dernier déploiement » |
-| `npm run dev` échoue sur la base de données | Vérifier que `ssh admin@91.99.128.31 'echo ok'` fonctionne (clé SSH), puis relancer |
+| `npm run dev` échoue sur la base de données | Vérifier que `ssh admin@91.99.128.31 'echo ok'` affiche `ok` (sinon : dépannage SSH du `GUIDE_DEPLOIEMENT.md`), puis relancer |
 | Un secret a changé | Le mettre à jour d'abord dans le coffre, puis prévenir les autres |
 | Doute sur une action proposée par Claude | Répondre « non » et demander des explications : rien d'irréversible ne se fait sans accord |
