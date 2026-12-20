@@ -30,6 +30,54 @@ Le frontend Vite proxifie automatiquement `/api` et `/uploads` vers le backend l
 
 **Accès à la base depuis un poste local :** MySQL n'est pas destiné à être exposé sur Internet. `npm run dev` ouvre automatiquement un tunnel SSH (`npm run db:tunnel` : port local 3307 → MySQL du serveur) avec la clé SSH personnelle de chacun. Dans le `.env` local, `DATABASE_URL` pointe donc vers `@127.0.0.1:3307/weekook_DEV`. Pour un script Prisma lancé hors de `npm run dev`, ouvrir le tunnel à part : `npm run db:tunnel`.
 
+#### Accès SSH au serveur (une clé par personne)
+
+Le tunnel vers la base et toute intervention sur le serveur passent par SSH, avec l'utilisateur `admin`. Il n'y a **pas de mot de passe ni de clé partagée** : chacun a **sa propre clé**. Une clé SSH, ce sont deux fichiers : la clé **privée** (`id_ed25519`), qui ne quitte jamais l'ordinateur, et la clé **publique** (`id_ed25519.pub`), que l'on peut transmettre sans risque.
+
+**1. Créer sa clé** (une fois par ordinateur), dans le Terminal (Mac) ou PowerShell (Windows) :
+
+```bash
+ssh-keygen -t ed25519 -C "<prénom>-weekook"
+```
+
+Appuyer 3 fois sur Entrée (emplacement par défaut, pas de phrase secrète, ou en saisir une si on le souhaite). Si la commande demande `Overwrite (y/n)?`, répondre `n` : une clé existe déjà, on la réutilise.
+
+**2. Afficher la clé publique et l'envoyer** à un associé (WhatsApp, email…) — toute la ligne, qui commence par `ssh-ed25519` :
+
+| Mac | Windows (PowerShell) |
+|---|---|
+| `cat ~/.ssh/id_ed25519.pub` | `type $env:USERPROFILE\.ssh\id_ed25519.pub` |
+
+**3. L'associé l'installe sur le serveur** (ou le demande à Claude : « Ajoute cette clé SSH sur le serveur : ssh-ed25519 … ») :
+
+```bash
+ssh admin@91.99.128.31
+cp ~/.ssh/authorized_keys ~/.ssh/authorized_keys.bak-$(date +%Y%m%d)   # sauvegarde
+echo 'ssh-ed25519 AAAA… <prénom>-weekook' >> ~/.ssh/authorized_keys     # une ligne par clé
+awk '{print $1, $NF}' ~/.ssh/authorized_keys                             # vérifier la liste
+```
+
+Le commentaire en fin de ligne (`<prénom>-weekook`) identifie le propriétaire de chaque clé : le conserver.
+
+**4. Tester** depuis son propre ordinateur :
+
+```bash
+ssh admin@91.99.128.31 'echo ok'
+```
+
+À la première connexion, SSH affiche l'empreinte du serveur et demande `Are you sure you want to continue connecting (yes/no)?` : répondre `yes`. La commande doit afficher `ok`. Ensuite, `npm run dev` ouvre le tunnel tout seul.
+
+**Retirer un accès** (ordinateur perdu, départ d'un associé) : supprimer la ligne correspondante dans `~/.ssh/authorized_keys` sur le serveur (repérée par son commentaire), après sauvegarde. En cas de perte d'ordinateur, prévenir immédiatement les autres.
+
+**Problèmes fréquents :**
+
+| Message | Cause | Solution |
+|---|---|---|
+| `Permission denied (publickey)` | Clé pas (encore) installée sur le serveur, ou autre clé utilisée | Vérifier avec un associé que la ligne `<prénom>-weekook` figure dans `authorized_keys` ; renvoyer la clé publique |
+| `Connection timed out` | Réseau qui bloque le port 22 (Wi-Fi d'entreprise, hôtel…) | Essayer depuis un autre réseau (partage de connexion du téléphone) |
+| `bind [127.0.0.1]:3307: Address already in use` | Un tunnel est déjà ouvert (autre terminal) | Fermer l'autre `npm run dev` / `npm run db:tunnel`, ou le réutiliser |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | L'empreinte du serveur a changé | **Ne pas forcer** : prévenir les associés avant toute action |
+
 ### 1.2 DEV (dev.weekook.com)
 
 | Élément      | Valeur                          |
