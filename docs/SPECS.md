@@ -953,7 +953,7 @@ model PageViewLog {
 - **Body**: `{ "status": "approved" | "rejected" }`
 - **Logic**:
   - **If approved**: status → `approved` ; kooker rating recalculated **only for `user_to_kooker`** reviews
-  - **If rejected**: review deleted ; kooker rating recalculated **only for `user_to_kooker`** reviews
+  - **If rejected**: status → `rejected` (review kept, listed with `?status=rejected`, never public) ; kooker rating recalculated **only for `user_to_kooker`** reviews
   - `kooker_to_user` reviews never affect kooker's rating/reviewCount
 - **Status Codes**: 200, 400, 404
 

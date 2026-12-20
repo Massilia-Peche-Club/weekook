@@ -320,8 +320,8 @@ router.put('/reviews/:id/status', async (req: Request, res: Response, next: Next
       }
       res.json({ success: true, data: { message: 'Avis approuvé' } });
     } else {
-      // Rejected → delete + recalculate rating if needed
-      await prisma.review.delete({ where: { id } });
+      // Rejected → kept with status 'rejected' (listed under « Rejetés ») + recalculate rating if needed
+      await prisma.review.update({ where: { id }, data: { status: 'rejected' } });
       if (review.type === 'user_to_kooker') {
         const agg = await prisma.review.aggregate({
           where: { kookerProfileId: review.kookerProfileId, type: 'user_to_kooker', status: 'approved' },
@@ -336,7 +336,7 @@ router.put('/reviews/:id/status', async (req: Request, res: Response, next: Next
           },
         });
       }
-      res.json({ success: true, data: { message: 'Avis rejeté et supprimé' } });
+      res.json({ success: true, data: { message: 'Avis rejeté' } });
     }
   } catch (error) {
     next(error);

@@ -692,8 +692,9 @@ La page `/admin/avis` affiche les deux types d'avis (`user_to_kooker` et `kooker
 
 **Rejeter un avis :**
 - `PUT /admin/reviews/:id/status` avec `{ status: 'rejected' }`
-- L'avis est supprimé de la base
+- L'avis est conservé avec le statut `rejected` : il n'est jamais visible sur le site et apparaît dans le filtre « Rejetés » du back-office
 - La note du kooker est recalculée uniquement si c'était un avis `user_to_kooker` approuvé
+- L'auteur ne peut pas laisser un nouvel avis sur la même réservation (un seul avis par réservation)
 
 **Supprimer un avis :**
 - `DELETE /admin/reviews/:id`
@@ -996,7 +997,7 @@ Les middlewares `requireKooker` et `requireAdmin` retournent **403** (Forbidden)
 | E04 | Auto-avis | User = kooker du profil | Tenter un avis | Erreur : *"Vous ne pouvez pas laisser un avis sur votre propre profil"* |
 | E05 | Avis non visible avant approbation | Avis pending | Consulter profil kooker | Avis absent (non affiché) |
 | E06 | Avis visible après approbation | Admin approuve | Consulter profil kooker | Avis affiché, note recalculée |
-| E07 | Avis rejeté | Admin rejette | Consulter DB | Avis supprimé, note non modifiée |
+| E07 | Avis rejeté | Admin rejette | Filtre « Rejetés » | Avis listé avec le statut Rejeté, absent du profil public, note non modifiée |
 | E08 | Note recalculée après approbation | 2 avis approuvés (3★ et 5★) | Admin approuve 3ème avis (4★) | Note = (3+5+4)/3 = 4,0 |
 | E09 | Avis depuis le profil kooker (#88) | Client avec une prestation terminée non notée chez ce kooker | « Laisser un avis » sur le profil, 4 étoiles | Avis créé (pending), message *"Merci ! Votre avis sera publié après validation…"*, plus de « Données invalides » |
 | E10 | Pas de bouton sans prestation | Client sans réservation terminée chez ce kooker | Ouvrir le profil | Aucun bouton « Laisser un avis » |

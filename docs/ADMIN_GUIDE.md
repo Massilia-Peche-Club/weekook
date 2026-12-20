@@ -187,7 +187,7 @@ Chaque carte affiche :
 | Action | Bouton | Effet sur `Client → Kooker` | Effet sur `Kooker → Client` |
 |--------|--------|-----------------------------|-----------------------------|
 | Approuver | Bouton vert | Avis visible sur le profil ; **note kooker recalculée** | Avis approuvé ; note kooker inchangée |
-| Rejeter | Bouton rouge | Avis supprimé ; note recalculée si était approuvé | Avis supprimé ; note inchangée |
+| Rejeter | Bouton rouge | Avis masqué, conservé dans « Rejetés » ; note recalculée si était approuvé | Avis conservé dans « Rejetés » ; note inchangée |
 | Supprimer | Icône corbeille | Suppression définitive ; note recalculée si était approuvé | Suppression définitive ; note inchangée |
 
 > **Note :** Seuls les avis `Client → Kooker` (`user_to_kooker`) approuvés entrent dans le calcul de la note moyenne affichée sur le profil public. Les avis `Kooker → Client` sont un outil de confiance interne — ils ne modifient pas la note du kooker.
